@@ -1,11 +1,14 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 
 	"github.com/ashmanvi/nest/config"
+	"github.com/ashmanvi/nest/mountx"
 	"github.com/ashmanvi/nest/sshx"
 )
 
@@ -34,6 +37,12 @@ func run(args []string) int {
 		return cmdDoctor(args[1:])
 	case "status":
 		return cmdStatus(args[1:])
+	case "ssh":
+		return cmdSSH(args[1:])
+	case "mount":
+		return cmdMount(args[1:])
+	case "umount", "unmount":
+		return cmdUmount(args[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "nest: unknown command %q\n\n", args[0])
 		printUsage(os.Stderr)
@@ -141,16 +150,74 @@ func cmdStatus(args []string) int {
 	return 0
 }
 
+func cmdSSH(args []string) int {
+	cfg, _, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest ssh: %v\n", err)
+		return 1
+	}
+	if err := sshx.Attach(cfg, args); err != nil {
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
+			return exitErr.ExitCode()
+		}
+		fmt.Fprintf(os.Stderr, "nest ssh: %v\n", err)
+		return 1
+	}
+	return 0
+}
+
+func cmdMount(args []string) int {
+	if len(args) > 0 {
+		fmt.Fprintln(os.Stderr, "nest mount: unexpected arguments")
+		return 2
+	}
+	cfg, _, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest mount: %v\n", err)
+		return 1
+	}
+	point, err := mountx.Mount(cfg)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest mount: %v\n", err)
+		return 1
+	}
+	fmt.Printf("mounted %s at %s\n", cfg.Share, point)
+	return 0
+}
+
+func cmdUmount(args []string) int {
+	if len(args) > 0 {
+		fmt.Fprintln(os.Stderr, "nest umount: unexpected arguments")
+		return 2
+	}
+	cfg, _, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest umount: %v\n", err)
+		return 1
+	}
+	point, err := mountx.Umount(cfg)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest umount: %v\n", err)
+		return 1
+	}
+	fmt.Printf("unmounted %s\n", point)
+	return 0
+}
+
 func printUsage(w *os.File) {
 	fmt.Fprint(w, `nest is a client CLI for using a Windows host as local compute.
 
 Usage:
-  nest <command>
+  nest <command> [args]
 
 Commands:
   init      write a starter client config
   doctor    check config, tcp, and ssh
   status    show host boot time, disks, and gpu
+  ssh       open a shell on the host (extra args passed to ssh)
+  mount     mount the configured SMB share (macOS)
+  umount    unmount the configured share (also: unmount)
   version   print nest version
   help      show this help
 

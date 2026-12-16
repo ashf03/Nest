@@ -10,24 +10,24 @@ Nest combines SSH, shared storage, optional GPU streaming (Sunshine on the host,
 nest init          # write ~/.config/nest/config.toml
 nest doctor        # check config, tcp, and ssh
 nest status        # host boot time, disks, GPU
-nest ssh           # shell on the host
-nest mount         # mount SMB share
-nest umount        # unmount share
+nest ssh           # shell on the host (extra args passed through)
+nest mount         # mount SMB share (macOS)
+nest umount        # unmount share (also: unmount)
 nest open <path>   # project on the host
 nest gpu           # Moonlight helper
 nest version
 ```
 
-`version`, `init`, `doctor`, and `status` work. Other commands come next.
+Working now: `version`, `init`, `doctor`, `status`, `ssh`, `mount`, `umount`. Next: `open`, `gpu`.
 
 ```text
 go build -o nest ./cmd/nest
-./nest init
-./nest doctor
-./nest status
+./nest ssh
+./nest mount
+./nest umount
 ```
 
-You run those yourself. Layout: `cmd/nest` dispatches; `config/` for client config; `sshx/` for SSH helpers.
+You run those yourself. Layout: `cmd/nest`, `config/`, `sshx/`, `mountx/`.
 
 ## Docs
 

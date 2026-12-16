@@ -1,6 +1,6 @@
 # CLI
 
-The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. `version`, `init`, `doctor`, and `status` work today. The rest of this page is the target shape.
+The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. `version`, `init`, `doctor`, `status`, `ssh`, `mount`, and `umount` work today. `open` and `gpu` are next.
 
 Build:
 
@@ -10,9 +10,12 @@ go build -o nest ./cmd/nest
 ./nest init
 ./nest doctor
 ./nest status
+./nest ssh
+./nest mount
+./nest umount
 ```
 
-`doctor` checks config, identity file, TCP to the SSH port, then a BatchMode SSH echo. `status` runs a PowerShell query on the Windows host for boot time, fixed disks, and GPU names.
+`doctor` checks config, identity file, TCP to the SSH port, then a BatchMode SSH echo. `status` runs a PowerShell query on the Windows host for boot time, fixed disks, and GPU names. `ssh` attaches your terminal to OpenSSH using the Nest config (extra args are passed through). `mount` / `umount` use macOS `mount_smbfs` / `umount` with `share` and `mount_point` from config (`//host/name` becomes `//user@host/name`).
 
 ## Commands
 
@@ -22,9 +25,9 @@ go build -o nest ./cmd/nest
 | `nest init` | works | Write a starter client config if one does not exist |
 | `nest doctor` | works | Check config, reachability, and SSH basics |
 | `nest status` | works | Show host boot time, free disk, and GPU name when available |
-| `nest ssh` | planned | Open a shell on the host (pass through extra SSH args) |
-| `nest mount` | planned | Mount the configured SMB share |
-| `nest umount` | planned | Unmount the configured share |
+| `nest ssh` | works | Open a shell on the host (pass through extra SSH args) |
+| `nest mount` | works | Mount the configured SMB share (macOS) |
+| `nest umount` | works | Unmount the configured share (also: `unmount`) |
 | `nest open <project>` | planned | Resolve a project under the host projects root |
 | `nest gpu` | planned | Launch or print the Moonlight (or equivalent) client command |
 

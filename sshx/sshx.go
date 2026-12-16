@@ -28,7 +28,7 @@ func CheckTCP(cfg *config.Config) error {
 
 // Run runs a remote command over ssh using the Nest config. stdout/stderr are captured.
 func Run(cfg *config.Config, remote string) (string, string, error) {
-	args, err := baseArgs(cfg)
+	args, err := baseArgs(cfg, true)
 	if err != nil {
 		return "", "", err
 	}
@@ -41,22 +41,29 @@ func Run(cfg *config.Config, remote string) (string, string, error) {
 	return stdout.String(), stderr.String(), err
 }
 
-// ExecInteractive replaces the current process image with ssh (for nest ssh later).
-// Not used by doctor/status; kept ready for the ssh command.
-func SSHArgs(cfg *config.Config, extra ...string) ([]string, error) {
-	args, err := baseArgs(cfg)
+// Attach runs ssh with the current stdin/stdout/stderr (interactive shell or passthrough).
+// extra is appended after user@host (remote command and ssh flags the user passes).
+func Attach(cfg *config.Config, extra []string) error {
+	args, err := baseArgs(cfg, false)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return append(args, extra...), nil
+	args = append(args, extra...)
+	cmd := exec.Command("ssh", args...)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run()
 }
 
-func baseArgs(cfg *config.Config) ([]string, error) {
+func baseArgs(cfg *config.Config, batch bool) ([]string, error) {
 	target := fmt.Sprintf("%s@%s", cfg.User, cfg.Host)
 	args := []string{
-		"-o", "BatchMode=yes",
 		"-o", "ConnectTimeout=5",
 		"-p", strconv.Itoa(cfg.Port),
+	}
+	if batch {
+		args = append([]string{"-o", "BatchMode=yes"}, args...)
 	}
 	if cfg.IdentityFile != "" {
 		id, err := config.ExpandHome(cfg.IdentityFile)
