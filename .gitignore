@@ -1,6 +1,9 @@
 # Local planning (never push)
 plan.md
 
+# Built binary in repo root
+/nest
+
 # OS
 .DS_Store
 Thumbs.db

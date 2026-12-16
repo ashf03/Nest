@@ -2,21 +2,24 @@
 
 The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. All planned commands are implemented.
 
-Build:
+## Install
+
+From the repo root (you run this):
 
 ```text
-go build -o nest ./cmd/nest
-./nest version
-./nest init
-./nest doctor
-./nest status
-./nest ssh
-./nest mount
-./nest umount
-./nest open myproject
-./nest gpu --print
-./nest gpu
+make install
 ```
+
+Or: `go install ./cmd/nest`. The binary lands in `$(go env GOPATH)/bin` (usually `~/go/bin`). Add that to your PATH, then use `nest` from anywhere:
+
+```text
+export PATH="$(go env GOPATH)/bin:$PATH"
+nest version
+nest init
+nest doctor
+```
+
+`make uninstall` removes `$(go env GOPATH)/bin/nest`.
 
 `doctor` checks config, identity file, TCP to the SSH port, then a BatchMode SSH echo. `status` runs a PowerShell query on the Windows host for boot time, fixed disks, and GPU names. `ssh` attaches your terminal to OpenSSH using the Nest config (extra args are passed through). `mount` / `umount` use macOS `mount_smbfs` / `umount` with `share` and `mount_point` from config (`//host/name` becomes `//user@host/name`). `open` prints the host project path under `project_root` and the matching path under `mount_point` when set. `gpu` runs `moonlight_app stream moonlight_host` (falls back to `host`); `--print` only shows the command.
 

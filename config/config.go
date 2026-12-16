@@ -5,29 +5,54 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
-// Config is the client-side Nest settings file.
+// Config is the client-side Nest settings file plus small session state.
 type Config struct {
 	Host          string
 	User          string
 	Port          int
 	IdentityFile  string
-	Share         string
-	MountPoint    string
-	ProjectRoot   string
 	MoonlightApp  string
 	MoonlightHost string
+
+	// Dual disks (C and E). ActiveDisk selects which set is used.
+	ActiveDisk string // "c" or "e"
+	DiskCShare string
+	DiskCMount string
+	DiskCRoot  string
+	DiskEShare string
+	DiskEMount string
+	DiskERoot  string
+
+	// Legacy single-root fields (used if disk_* not set).
+	Share       string
+	MountPoint  string
+	ProjectRoot string
+
+	LastProject string // relative project name under active root
 }
 
-const defaultTOML = `# Nest client config (edit these values)
+const defaultTOML = `# Nest client config
 host = "10.90.0.1"
-user = "nest"
+user = "fresh"
 port = 22
 identity_file = "~/.ssh/id_ed25519_nest"
-share = "//10.90.0.1/nest"
-mount_point = "~/nest"
-project_root = "D:/nest/projects"
+
+# Which disk Nest uses right now: "c" or "e"
+active_disk = "e"
+
+# C: drive
+disk_c_share = "//10.90.0.1/nest"
+disk_c_mount = "~/nest-c"
+disk_c_root = "C:/nest/projects"
+
+# E: drive (big disk)
+disk_e_share = "//10.90.0.1/nest2"
+disk_e_mount = "~/nest-e"
+disk_e_root = "E:/nest/projects"
+
 moonlight_app = "/Applications/Moonlight.app/Contents/MacOS/Moonlight"
 moonlight_host = "10.90.0.1"
 `
@@ -41,8 +66,15 @@ func Path() (string, error) {
 	return filepath.Join(dir, "nest", "config.toml"), nil
 }
 
+func statePath() (string, error) {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "nest", "state.toml"), nil
+}
+
 // InitDefault writes a starter config if one does not exist.
-// created is true when a new file was written.
 func InitDefault() (path string, created bool, err error) {
 	path, err = Path()
 	if err != nil {
@@ -62,7 +94,7 @@ func InitDefault() (path string, created bool, err error) {
 	return path, true, nil
 }
 
-// Load reads and parses the Nest config.
+// Load reads config and session state, then applies the active disk.
 func Load() (*Config, string, error) {
 	path, err := Path()
 	if err != nil {
@@ -79,11 +111,116 @@ func Load() (*Config, string, error) {
 	if err != nil {
 		return nil, path, err
 	}
+	_ = loadState(cfg)
 	if cfg.Host == "" || cfg.User == "" {
 		return nil, path, fmt.Errorf("%s: host and user are required", path)
 	}
 	if cfg.Port == 0 {
 		cfg.Port = 22
 	}
+	if err := cfg.ApplyActiveDisk(); err != nil {
+		return nil, path, err
+	}
 	return cfg, path, nil
+}
+
+// ApplyActiveDisk sets Share, MountPoint, and ProjectRoot from active_disk.
+func (c *Config) ApplyActiveDisk() error {
+	disk := strings.ToLower(strings.TrimSpace(c.ActiveDisk))
+	if disk == "" {
+		disk = "e"
+		c.ActiveDisk = "e"
+	}
+	switch disk {
+	case "c":
+		if c.DiskCShare != "" {
+			c.Share = c.DiskCShare
+		}
+		if c.DiskCMount != "" {
+			c.MountPoint = c.DiskCMount
+		}
+		if c.DiskCRoot != "" {
+			c.ProjectRoot = c.DiskCRoot
+		}
+	case "e":
+		if c.DiskEShare != "" {
+			c.Share = c.DiskEShare
+		}
+		if c.DiskEMount != "" {
+			c.MountPoint = c.DiskEMount
+		}
+		if c.DiskERoot != "" {
+			c.ProjectRoot = c.DiskERoot
+		}
+	default:
+		return fmt.Errorf("active_disk must be \"c\" or \"e\", got %q", c.ActiveDisk)
+	}
+	if c.Share == "" || c.MountPoint == "" || c.ProjectRoot == "" {
+		return fmt.Errorf("disk %q is missing share, mount, or project root in config", disk)
+	}
+	c.ActiveDisk = disk
+	return nil
+}
+
+// SetActiveDisk switches C/E and saves session state.
+func SetActiveDisk(disk string) (*Config, error) {
+	cfg, _, err := Load()
+	if err != nil {
+		return nil, err
+	}
+	cfg.ActiveDisk = strings.ToLower(strings.TrimSpace(disk))
+	if err := cfg.ApplyActiveDisk(); err != nil {
+		return nil, err
+	}
+	if err := saveState(cfg); err != nil {
+		return nil, err
+	}
+	return cfg, nil
+}
+
+// SetLastProject remembers where you left off.
+func SetLastProject(name string) error {
+	cfg, _, err := Load()
+	if err != nil {
+		return err
+	}
+	cfg.LastProject = strings.Trim(strings.ReplaceAll(name, "\\", "/"), "/")
+	return saveState(cfg)
+}
+
+func loadState(cfg *Config) error {
+	path, err := statePath()
+	if err != nil {
+		return err
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	st, err := parseSimpleTOML(string(data))
+	if err != nil {
+		return err
+	}
+	if st.ActiveDisk != "" {
+		cfg.ActiveDisk = st.ActiveDisk
+	}
+	if st.LastProject != "" {
+		cfg.LastProject = st.LastProject
+	}
+	return nil
+}
+
+func saveState(cfg *Config) error {
+	path, err := statePath()
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	body := fmt.Sprintf("active_disk = %q\nlast_project = %q\n", cfg.ActiveDisk, cfg.LastProject)
+	return os.WriteFile(path, []byte(body), 0o600)
 }

@@ -47,6 +47,22 @@ func parseSimpleTOML(src string) (*Config, error) {
 			cfg.MoonlightApp = val
 		case "moonlight_host":
 			cfg.MoonlightHost = val
+		case "active_disk":
+			cfg.ActiveDisk = val
+		case "disk_c_share":
+			cfg.DiskCShare = val
+		case "disk_c_mount":
+			cfg.DiskCMount = val
+		case "disk_c_root":
+			cfg.DiskCRoot = val
+		case "disk_e_share":
+			cfg.DiskEShare = val
+		case "disk_e_mount":
+			cfg.DiskEMount = val
+		case "disk_e_root":
+			cfg.DiskERoot = val
+		case "last_project":
+			cfg.LastProject = val
 		default:
 			// ignore unknown keys for forward compatibility
 		}

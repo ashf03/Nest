@@ -4,34 +4,49 @@ Nest is a small open source CLI for using a powerful Windows machine as local co
 
 Nest combines SSH, shared storage, optional GPU streaming (Sunshine on the host, Moonlight on the client), and a short command list so that feels like one workflow. It does not share RAM or tunnel a GPU over PCI. Processes run on the host. You drive them from the client.
 
-## CLI (planned)
+## Install
+
+Needs Go 1.22+. From the repo root (you run this):
 
 ```text
-nest init          # write ~/.config/nest/config.toml
-nest doctor        # check config, tcp, and ssh
-nest status        # host boot time, disks, GPU
-nest ssh           # shell on the host (extra args passed through)
-nest mount         # mount SMB share (macOS)
-nest umount        # unmount share (also: unmount)
-nest open <path>   # print host/local project paths
-nest gpu           # Moonlight stream (--print to show command)
+make install
+```
+
+That installs the `nest` binary into `$(go env GOPATH)/bin` (usually `~/go/bin`). Put that directory on your PATH if it is not already. In `~/.zshrc`:
+
+```text
+export PATH="$(go env GOPATH)/bin:$PATH"
+```
+
+Then open a new terminal and check:
+
+```text
 nest version
 ```
 
-All planned commands are implemented. Smoke them against your host when ready.
+To remove it later: `make uninstall`.
+
+Without Make: `go install ./cmd/nest` from the repo root does the same thing.
+
+## Daily use
 
 ```text
-go build -o nest ./cmd/nest
-./nest open myproject
-./nest gpu --print
-./nest gpu
+nest              # reconnect: ssh check + mount + where you left off
+nest go           # ssh into last project
+nest use c        # work on C:\nest\projects
+nest use e        # work on E:\nest\projects
+nest open myproj  # remember a project
+nest ssh          # plain shell
+nest gpu          # Moonlight
 ```
 
-You run those yourself. Layout: `cmd/nest`, `config/`, `sshx/`, `mountx/`, `openx/`, `gpux/`.
+First time: `nest init`, edit `~/.config/nest/config.toml` if needed, share `nest` (C:) and `nest-e` (E:) on Windows, then `nest up`.
+
+Layout: `cmd/nest`, `config/`, `sshx/`, `mountx/`, `openx/`, `gpux/`.
 
 ## Docs
 
-Full user docs live under [docs/](docs/README.md): [concepts](docs/concepts.md), [setup](docs/setup.md), [CLI](docs/cli.md), [security](docs/security.md), and [runbook](docs/runbook.md).
+**Start here:** [docs/getting-started.md](docs/getting-started.md) (Windows, then Mac). Full docs: [docs/](docs/README.md).
 
 ## Principles
 

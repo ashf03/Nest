@@ -22,8 +22,7 @@ func main() {
 
 func run(args []string) int {
 	if len(args) == 0 {
-		printUsage(os.Stderr)
-		return 2
+		return cmdUp(nil)
 	}
 
 	switch args[0] {
@@ -49,6 +48,12 @@ func run(args []string) int {
 		return cmdOpen(args[1:])
 	case "gpu":
 		return cmdGPU(args[1:])
+	case "use":
+		return cmdUse(args[1:])
+	case "up":
+		return cmdUp(args[1:])
+	case "go":
+		return cmdGo(args[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "nest: unknown command %q\n\n", args[0])
 		printUsage(os.Stderr)
@@ -69,7 +74,7 @@ func cmdInit(args []string) int {
 	}
 	if created {
 		fmt.Printf("wrote %s\n", path)
-		fmt.Println("edit host, user, and share values, then run: nest doctor")
+		fmt.Println("edit host/user if needed, then: nest up")
 		return 0
 	}
 	fmt.Printf("already exists: %s\n", path)
@@ -82,14 +87,20 @@ func cmdDoctor(args []string) int {
 		fmt.Fprintln(os.Stderr, "nest doctor: unexpected arguments")
 		return 2
 	}
-
 	cfg, path, err := config.Load()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "nest doctor: %v\n", err)
 		return 1
 	}
-	fmt.Printf("ok   config  %s\n", path)
-	fmt.Printf("     host    %s@%s:%d\n", cfg.User, cfg.Host, cfg.Port)
+	return runDoctor(cfg, path, true)
+}
+
+func runDoctor(cfg *config.Config, path string, verbose bool) int {
+	if verbose {
+		fmt.Printf("ok   config  %s\n", path)
+		fmt.Printf("     host    %s@%s:%d\n", cfg.User, cfg.Host, cfg.Port)
+		fmt.Printf("     disk    %s  share %s\n", cfg.ActiveDisk, cfg.Share)
+	}
 
 	if cfg.IdentityFile != "" {
 		id, err := config.ExpandHome(cfg.IdentityFile)
@@ -101,8 +112,10 @@ func cmdDoctor(args []string) int {
 			fmt.Fprintf(os.Stderr, "fail identity_file: %v\n", err)
 			return 1
 		}
-		fmt.Printf("ok   identity_file  %s\n", id)
-	} else {
+		if verbose {
+			fmt.Printf("ok   identity_file  %s\n", id)
+		}
+	} else if verbose {
 		fmt.Println("warn identity_file  not set (ssh will use agent/defaults)")
 	}
 
@@ -110,7 +123,9 @@ func cmdDoctor(args []string) int {
 		fmt.Fprintf(os.Stderr, "fail tcp: %v\n", err)
 		return 1
 	}
-	fmt.Println("ok   tcp    reachable")
+	if verbose {
+		fmt.Println("ok   tcp    reachable")
+	}
 
 	out, errOut, err := sshx.Run(cfg, "echo nest-ok")
 	if err != nil {
@@ -124,8 +139,10 @@ func cmdDoctor(args []string) int {
 		fmt.Fprintf(os.Stderr, "fail ssh: unexpected output %q\n", strings.TrimSpace(out))
 		return 1
 	}
-	fmt.Println("ok   ssh    authenticated")
-	fmt.Println("nest doctor: all checks passed")
+	if verbose {
+		fmt.Println("ok   ssh    authenticated")
+		fmt.Println("nest doctor: all checks passed")
+	}
 	return 0
 }
 
@@ -148,6 +165,10 @@ func cmdStatus(args []string) int {
 			fmt.Fprint(os.Stderr, errOut)
 		}
 		return 1
+	}
+	fmt.Printf("disk: %s\n", cfg.ActiveDisk)
+	if cfg.LastProject != "" {
+		fmt.Printf("last: %s\n", cfg.LastProject)
 	}
 	fmt.Print(out)
 	if !strings.HasSuffix(out, "\n") && out != "" {
@@ -183,10 +204,14 @@ func cmdMount(args []string) int {
 		fmt.Fprintf(os.Stderr, "nest mount: %v\n", err)
 		return 1
 	}
-	point, err := mountx.Mount(cfg)
+	point, already, err := mountx.EnsureMounted(cfg)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "nest mount: %v\n", err)
 		return 1
+	}
+	if already {
+		fmt.Printf("already mounted %s at %s\n", cfg.Share, point)
+		return 0
 	}
 	fmt.Printf("mounted %s at %s\n", cfg.Share, point)
 	return 0
@@ -226,13 +251,146 @@ func cmdOpen(args []string) int {
 		fmt.Fprintf(os.Stderr, "nest open: %v\n", err)
 		return 1
 	}
+	_ = config.SetLastProject(args[0])
+	fmt.Printf("disk:  %s\n", cfg.ActiveDisk)
 	fmt.Printf("host:  %s\n", paths.Host)
 	if paths.Local != "" {
 		fmt.Printf("local: %s\n", paths.Local)
 	}
-	fmt.Printf("ssh:   nest ssh\n")
-	fmt.Printf("       then: cd %s\n", paths.Host)
+	fmt.Println("next:  nest go    # ssh into this project")
 	return 0
+}
+
+func cmdUse(args []string) int {
+	if len(args) != 1 || (args[0] != "c" && args[0] != "e" && args[0] != "C" && args[0] != "E") {
+		fmt.Fprintln(os.Stderr, "usage: nest use c|e")
+		return 2
+	}
+	disk := strings.ToLower(args[0])
+	cfg, err := config.SetActiveDisk(disk)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest use: %v\n", err)
+		return 1
+	}
+	fmt.Printf("using disk %s\n", cfg.ActiveDisk)
+	fmt.Printf("  share:  %s\n", cfg.Share)
+	fmt.Printf("  mount:  %s\n", cfg.MountPoint)
+	fmt.Printf("  root:   %s\n", cfg.ProjectRoot)
+	fmt.Println("next: nest up")
+	return 0
+}
+
+func cmdUp(args []string) int {
+	if len(args) > 0 {
+		fmt.Fprintln(os.Stderr, "nest up: unexpected arguments")
+		return 2
+	}
+	cfg, confPath, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest up: %v\n", err)
+		return 1
+	}
+
+	fmt.Println("nest up")
+	if runDoctor(cfg, confPath, false) != 0 {
+		fmt.Fprintln(os.Stderr, "nest up: host not ready (plug cable / power Windows / check ssh)")
+		return 1
+	}
+	fmt.Printf("ok   ssh     %s@%s\n", cfg.User, cfg.Host)
+
+	point, already, err := mountx.EnsureMounted(cfg)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest up: mount: %v\n", err)
+		fmt.Fprintln(os.Stderr, "tip: connect the share once in Finder if macOS needs a password")
+		return 1
+	}
+	if already {
+		fmt.Printf("ok   mount   %s (already)\n", point)
+	} else {
+		fmt.Printf("ok   mount   %s\n", point)
+	}
+
+	fmt.Printf("ok   disk    %s → %s\n", cfg.ActiveDisk, cfg.ProjectRoot)
+	if cfg.LastProject != "" {
+		paths, err := openx.Resolve(cfg, cfg.LastProject)
+		if err == nil {
+			fmt.Printf("ok   last    %s\n", cfg.LastProject)
+			fmt.Printf("     host    %s\n", paths.Host)
+			if paths.Local != "" {
+				fmt.Printf("     local   %s\n", paths.Local)
+			}
+		} else {
+			fmt.Printf("ok   last    %s\n", cfg.LastProject)
+		}
+		fmt.Println()
+		fmt.Println("ready — nest go     # resume last project over ssh")
+		fmt.Println("        nest ssh    # plain shell")
+		fmt.Println("        nest use c  # switch to C:")
+		fmt.Println("        nest use e  # switch to E:")
+	} else {
+		fmt.Println()
+		fmt.Println("ready — no last project yet")
+		fmt.Println("        nest open myproject")
+		fmt.Println("        nest go")
+		fmt.Println("        nest ssh")
+	}
+	return 0
+}
+
+func cmdGo(args []string) int {
+	if len(args) > 1 {
+		fmt.Fprintln(os.Stderr, "usage: nest go [project]")
+		return 2
+	}
+	cfg, confPath, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest go: %v\n", err)
+		return 1
+	}
+	if runDoctor(cfg, confPath, false) != 0 {
+		return 1
+	}
+	if _, _, err := mountx.EnsureMounted(cfg); err != nil {
+		fmt.Fprintf(os.Stderr, "nest go: mount: %v\n", err)
+		return 1
+	}
+
+	project := cfg.LastProject
+	if len(args) == 1 {
+		project = args[0]
+		_ = config.SetLastProject(project)
+		cfg.LastProject = project
+	}
+	if project == "" {
+		fmt.Fprintln(os.Stderr, "nest go: no last project — run: nest open <name>")
+		return 1
+	}
+	paths, err := openx.Resolve(cfg, project)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest go: %v\n", err)
+		return 1
+	}
+
+	// Windows cmd: cd /d <path> then start an interactive PowerShell.
+	winPath := strings.ReplaceAll(paths.Host, "/", "\\")
+	remote := fmt.Sprintf("cd /d %s && powershell -NoExit", quoteForCmd(winPath))
+	fmt.Printf("resuming %s on disk %s\n", project, cfg.ActiveDisk)
+	if err := sshx.Attach(cfg, []string{remote}); err != nil {
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
+			return exitErr.ExitCode()
+		}
+		fmt.Fprintf(os.Stderr, "nest go: %v\n", err)
+		return 1
+	}
+	return 0
+}
+
+func quoteForCmd(p string) string {
+	if strings.ContainsAny(p, " \t\"") {
+		return `"` + strings.ReplaceAll(p, `"`, `""`) + `"`
+	}
+	return p
 }
 
 func cmdGPU(args []string) int {
@@ -271,22 +429,18 @@ func cmdGPU(args []string) int {
 }
 
 func printUsage(w *os.File) {
-	fmt.Fprint(w, `nest is a client CLI for using a Windows host as local compute.
+	fmt.Fprint(w, `nest — use your Windows machine as local compute
 
-Usage:
-  nest <command> [args]
+Daily:
+  nest           same as: nest up
+  nest up        reconnect: check ssh, mount disk, show where you left off
+  nest go        ssh into last project (or: nest go <project>)
+  nest use c|e   switch between C: and E: project disks
+  nest ssh       plain shell on the host
+  nest open X    remember project X and print paths
 
-Commands:
-  init      write a starter client config
-  doctor    check config, tcp, and ssh
-  status    show host boot time, disks, and gpu
-  ssh       open a shell on the host (extra args passed to ssh)
-  mount     mount the configured SMB share (macOS)
-  umount    unmount the configured share (also: unmount)
-  open      print host (and local) paths for a project
-  gpu       launch Moonlight stream (use --print to show the command)
-  version   print nest version
-  help      show this help
+Also:
+  init doctor status mount umount gpu version help
 
 `)
 }

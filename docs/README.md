@@ -5,7 +5,9 @@ Nest is a client CLI plus a simple host setup for using a Windows machine as loc
 | Page | Contents |
 |------|----------|
 | [Concepts](concepts.md) | Host, client, link, projects on the host, and what Nest is not |
-| [Setup](setup.md) | Desk link, Windows host, SSH, SMB storage, GPU streaming |
+| [Getting started](getting-started.md) | **Full path: Windows then Mac** |
+| [Windows start](windows-start.md) | Windows host only |
+| [Setup](setup.md) | Full desk link, SSH, SMB, GPU streaming |
 | [CLI](cli.md) | Planned commands and client config |
 | [Security](security.md) | Firewall, keys, and exposure rules |
 | [Runbook](runbook.md) | Ordered daily steps once Nest is working |
