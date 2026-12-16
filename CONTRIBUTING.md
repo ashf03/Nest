@@ -4,7 +4,7 @@ Thanks for helping improve Nest. This project is licensed under the Apache Licen
 
 ## Before you start
 
-Read the README so you understand what Nest is for: a client CLI and docs for using a Windows host as local compute next to your everyday machine. Changes should stay inside that scope unless you are opening an issue to discuss a larger shift.
+Read the README so you understand what Nest is for: a client CLI for using a Windows host as local compute next to your everyday machine. Changes should stay inside that scope unless you are opening an issue to discuss a larger shift.
 
 You run every command on your own machine. Maintainers will not SSH into your host, install tools for you, or run your git workflow.
 
@@ -28,9 +28,7 @@ Do not expand the firewall or remote access docs in a way that encourages exposi
 
 ## Code and docs expectations
 
-Match the tone of existing docs: straightforward prose, no hype, and steps a stranger can follow. Keep the CLI surface small. New commands need a clear daily-use reason and docs in `docs/cli.md` once that file exists.
-
-If you add dependencies, say why in the pull request. Prefer the standard library when it is enough.
+Keep the CLI surface small. New commands need a clear daily-use reason and a short note in the README.
 
 ## Issues
 
