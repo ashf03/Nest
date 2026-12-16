@@ -1,20 +1,27 @@
 # CLI
 
-The Nest CLI runs on the client. It will read a small config file and wrap the daily actions against the host. The binary is not in the repository yet. This page is the target shape so implementation and docs stay aligned.
+The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. Right now only `version` is implemented. The rest of this page is the target shape.
+
+Build:
+
+```text
+go build -o nest ./cmd/nest
+./nest version
+```
 
 ## Commands
 
-| Command | Purpose |
-|---------|---------|
-| `nest version` | Print the CLI version |
-| `nest init` | Write a starter client config if one does not exist |
-| `nest doctor` | Check config, reachability, and SSH basics |
-| `nest status` | Show host uptime, free disk, and GPU name when available |
-| `nest ssh` | Open a shell on the host (pass through extra SSH args) |
-| `nest mount` | Mount the configured SMB share |
-| `nest umount` | Unmount the configured share |
-| `nest open <project>` | Resolve a project under the host projects root |
-| `nest gpu` | Launch or print the Moonlight (or equivalent) client command |
+| Command | Status | Purpose |
+|---------|--------|---------|
+| `nest version` | works | Print the CLI version |
+| `nest init` | planned | Write a starter client config if one does not exist |
+| `nest doctor` | planned | Check config, reachability, and SSH basics |
+| `nest status` | planned | Show host uptime, free disk, and GPU name when available |
+| `nest ssh` | planned | Open a shell on the host (pass through extra SSH args) |
+| `nest mount` | planned | Mount the configured SMB share |
+| `nest umount` | planned | Unmount the configured share |
+| `nest open <project>` | planned | Resolve a project under the host projects root |
+| `nest gpu` | planned | Launch or print the Moonlight (or equivalent) client command |
 
 ## Config
 

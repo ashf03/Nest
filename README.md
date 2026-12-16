@@ -18,7 +18,14 @@ nest gpu           # Moonlight helper
 nest version
 ```
 
-Implementation is not in the tree yet. You own builds and every command you run.
+Bootstrap is in the tree: `nest version` works. Other commands come next.
+
+```text
+go build -o nest ./cmd/nest
+./nest version
+```
+
+You run those yourself.
 
 ## Docs
 
