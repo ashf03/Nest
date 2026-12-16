@@ -7,8 +7,8 @@ Nest combines SSH, shared storage, optional GPU streaming (Sunshine on the host,
 ## CLI (planned)
 
 ```text
-nest init          # write client config
-nest doctor        # check config and reachability
+nest init          # write ~/.config/nest/config.toml
+nest doctor        # check config and reachability (next)
 nest status        # host uptime, disk, GPU
 nest ssh           # shell on the host
 nest mount         # mount SMB share
@@ -18,14 +18,15 @@ nest gpu           # Moonlight helper
 nest version
 ```
 
-Bootstrap is in the tree: `nest version` works. Other commands come next.
+`version` and `init` work. Other commands come next.
 
 ```text
 go build -o nest ./cmd/nest
 ./nest version
+./nest init
 ```
 
-You run those yourself.
+You run those yourself. Layout: `cmd/nest` dispatches; `config/` loads and writes the client config.
 
 ## Docs
 

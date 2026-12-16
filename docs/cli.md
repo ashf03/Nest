@@ -1,12 +1,13 @@
 # CLI
 
-The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. Right now only `version` is implemented. The rest of this page is the target shape.
+The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. `version` and `init` work today. The rest of this page is the target shape.
 
 Build:
 
 ```text
 go build -o nest ./cmd/nest
 ./nest version
+./nest init
 ```
 
 ## Commands
@@ -14,7 +15,7 @@ go build -o nest ./cmd/nest
 | Command | Status | Purpose |
 |---------|--------|---------|
 | `nest version` | works | Print the CLI version |
-| `nest init` | planned | Write a starter client config if one does not exist |
+| `nest init` | works | Write a starter client config if one does not exist |
 | `nest doctor` | planned | Check config, reachability, and SSH basics |
 | `nest status` | planned | Show host uptime, free disk, and GPU name when available |
 | `nest ssh` | planned | Open a shell on the host (pass through extra SSH args) |
