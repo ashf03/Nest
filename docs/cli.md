@@ -1,6 +1,6 @@
 # CLI
 
-The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. `version` and `init` work today. The rest of this page is the target shape.
+The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. `version`, `init`, `doctor`, and `status` work today. The rest of this page is the target shape.
 
 Build:
 
@@ -8,7 +8,11 @@ Build:
 go build -o nest ./cmd/nest
 ./nest version
 ./nest init
+./nest doctor
+./nest status
 ```
+
+`doctor` checks config, identity file, TCP to the SSH port, then a BatchMode SSH echo. `status` runs a PowerShell query on the Windows host for boot time, fixed disks, and GPU names.
 
 ## Commands
 
@@ -16,8 +20,8 @@ go build -o nest ./cmd/nest
 |---------|--------|---------|
 | `nest version` | works | Print the CLI version |
 | `nest init` | works | Write a starter client config if one does not exist |
-| `nest doctor` | planned | Check config, reachability, and SSH basics |
-| `nest status` | planned | Show host uptime, free disk, and GPU name when available |
+| `nest doctor` | works | Check config, reachability, and SSH basics |
+| `nest status` | works | Show host boot time, free disk, and GPU name when available |
 | `nest ssh` | planned | Open a shell on the host (pass through extra SSH args) |
 | `nest mount` | planned | Mount the configured SMB share |
 | `nest umount` | planned | Unmount the configured share |

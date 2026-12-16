@@ -3,8 +3,10 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/ashmanvi/nest/config"
+	"github.com/ashmanvi/nest/sshx"
 )
 
 const version = "0.1.0-dev"
@@ -28,6 +30,10 @@ func run(args []string) int {
 		return 0
 	case "init":
 		return cmdInit(args[1:])
+	case "doctor":
+		return cmdDoctor(args[1:])
+	case "status":
+		return cmdStatus(args[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "nest: unknown command %q\n\n", args[0])
 		printUsage(os.Stderr)
@@ -56,6 +62,85 @@ func cmdInit(args []string) int {
 	return 0
 }
 
+func cmdDoctor(args []string) int {
+	if len(args) > 0 {
+		fmt.Fprintln(os.Stderr, "nest doctor: unexpected arguments")
+		return 2
+	}
+
+	cfg, path, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest doctor: %v\n", err)
+		return 1
+	}
+	fmt.Printf("ok   config  %s\n", path)
+	fmt.Printf("     host    %s@%s:%d\n", cfg.User, cfg.Host, cfg.Port)
+
+	if cfg.IdentityFile != "" {
+		id, err := config.ExpandHome(cfg.IdentityFile)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "fail identity_file: %v\n", err)
+			return 1
+		}
+		if _, err := os.Stat(id); err != nil {
+			fmt.Fprintf(os.Stderr, "fail identity_file: %v\n", err)
+			return 1
+		}
+		fmt.Printf("ok   identity_file  %s\n", id)
+	} else {
+		fmt.Println("warn identity_file  not set (ssh will use agent/defaults)")
+	}
+
+	if err := sshx.CheckTCP(cfg); err != nil {
+		fmt.Fprintf(os.Stderr, "fail tcp: %v\n", err)
+		return 1
+	}
+	fmt.Println("ok   tcp    reachable")
+
+	out, errOut, err := sshx.Run(cfg, "echo nest-ok")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "fail ssh: %v\n", err)
+		if strings.TrimSpace(errOut) != "" {
+			fmt.Fprint(os.Stderr, errOut)
+		}
+		return 1
+	}
+	if !strings.Contains(out, "nest-ok") {
+		fmt.Fprintf(os.Stderr, "fail ssh: unexpected output %q\n", strings.TrimSpace(out))
+		return 1
+	}
+	fmt.Println("ok   ssh    authenticated")
+	fmt.Println("nest doctor: all checks passed")
+	return 0
+}
+
+func cmdStatus(args []string) int {
+	if len(args) > 0 {
+		fmt.Fprintln(os.Stderr, "nest status: unexpected arguments")
+		return 2
+	}
+
+	cfg, _, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest status: %v\n", err)
+		return 1
+	}
+
+	out, errOut, err := sshx.Run(cfg, sshx.WindowsStatusRemote)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "nest status: %v\n", err)
+		if strings.TrimSpace(errOut) != "" {
+			fmt.Fprint(os.Stderr, errOut)
+		}
+		return 1
+	}
+	fmt.Print(out)
+	if !strings.HasSuffix(out, "\n") && out != "" {
+		fmt.Println()
+	}
+	return 0
+}
+
 func printUsage(w *os.File) {
 	fmt.Fprint(w, `nest is a client CLI for using a Windows host as local compute.
 
@@ -64,6 +149,8 @@ Usage:
 
 Commands:
   init      write a starter client config
+  doctor    check config, tcp, and ssh
+  status    show host boot time, disks, and gpu
   version   print nest version
   help      show this help
 
