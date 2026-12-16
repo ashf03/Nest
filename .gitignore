@@ -1,0 +1,32 @@
+# Local planning (never push)
+plan.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies / build
+node_modules/
+dist/
+build/
+out/
+coverage/
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+target/
+*.class
