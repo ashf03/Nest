@@ -1,6 +1,6 @@
 # CLI
 
-The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. `version`, `init`, `doctor`, `status`, `ssh`, `mount`, and `umount` work today. `open` and `gpu` are next.
+The Nest CLI runs on the client. It reads a small config file and wraps daily actions against the host. All planned commands are implemented.
 
 Build:
 
@@ -13,9 +13,12 @@ go build -o nest ./cmd/nest
 ./nest ssh
 ./nest mount
 ./nest umount
+./nest open myproject
+./nest gpu --print
+./nest gpu
 ```
 
-`doctor` checks config, identity file, TCP to the SSH port, then a BatchMode SSH echo. `status` runs a PowerShell query on the Windows host for boot time, fixed disks, and GPU names. `ssh` attaches your terminal to OpenSSH using the Nest config (extra args are passed through). `mount` / `umount` use macOS `mount_smbfs` / `umount` with `share` and `mount_point` from config (`//host/name` becomes `//user@host/name`).
+`doctor` checks config, identity file, TCP to the SSH port, then a BatchMode SSH echo. `status` runs a PowerShell query on the Windows host for boot time, fixed disks, and GPU names. `ssh` attaches your terminal to OpenSSH using the Nest config (extra args are passed through). `mount` / `umount` use macOS `mount_smbfs` / `umount` with `share` and `mount_point` from config (`//host/name` becomes `//user@host/name`). `open` prints the host project path under `project_root` and the matching path under `mount_point` when set. `gpu` runs `moonlight_app stream moonlight_host` (falls back to `host`); `--print` only shows the command.
 
 ## Commands
 
@@ -28,8 +31,8 @@ go build -o nest ./cmd/nest
 | `nest ssh` | works | Open a shell on the host (pass through extra SSH args) |
 | `nest mount` | works | Mount the configured SMB share (macOS) |
 | `nest umount` | works | Unmount the configured share (also: `unmount`) |
-| `nest open <project>` | planned | Resolve a project under the host projects root |
-| `nest gpu` | planned | Launch or print the Moonlight (or equivalent) client command |
+| `nest open <project>` | works | Resolve a project under the host projects root |
+| `nest gpu` | works | Launch Moonlight (`--print` to show the command) |
 
 ## Config
 

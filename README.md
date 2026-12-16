@@ -13,21 +13,21 @@ nest status        # host boot time, disks, GPU
 nest ssh           # shell on the host (extra args passed through)
 nest mount         # mount SMB share (macOS)
 nest umount        # unmount share (also: unmount)
-nest open <path>   # project on the host
-nest gpu           # Moonlight helper
+nest open <path>   # print host/local project paths
+nest gpu           # Moonlight stream (--print to show command)
 nest version
 ```
 
-Working now: `version`, `init`, `doctor`, `status`, `ssh`, `mount`, `umount`. Next: `open`, `gpu`.
+All planned commands are implemented. Smoke them against your host when ready.
 
 ```text
 go build -o nest ./cmd/nest
-./nest ssh
-./nest mount
-./nest umount
+./nest open myproject
+./nest gpu --print
+./nest gpu
 ```
 
-You run those yourself. Layout: `cmd/nest`, `config/`, `sshx/`, `mountx/`.
+You run those yourself. Layout: `cmd/nest`, `config/`, `sshx/`, `mountx/`, `openx/`, `gpux/`.
 
 ## Docs
 
