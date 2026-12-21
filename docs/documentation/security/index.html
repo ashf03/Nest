@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="../">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="../">Docs</a>
+        <a class="header-link" href="../../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link" href="../">Getting started</a>
+      <a class="nav-link" href="../concepts/">Concepts</a>
+      <a class="nav-link" href="../install/">Install</a>
+      <a class="nav-link" href="../windows/">Windows host</a>
+      <a class="nav-link" href="../mac/">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link" href="../cli/">CLI reference</a>
+      <a class="nav-link" href="../runbook/">Runbook</a>
+      <a class="nav-link" href="../troubleshooting/">Troubleshooting</a>
+      <a class="nav-link active" href="./">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>Security</h1>
+      <p class="lead">Nest is a private desk link between machines you control. Treat the Windows host like a lab computer on that cable, not like a public server.</p>
+
+      <h2>Baseline</h2>
+      <ul>
+        <li>Use SSH keys after the first password login. The Windows PIN is not an SSH credential.</li>
+        <li>Do not port-forward 22, SMB, or Sunshine to the public internet.</li>
+        <li>Share only the Nest projects folders, not the whole C or E drive.</li>
+        <li>Prefer BitLocker if the Windows machine leaves the house.</li>
+      </ul>
+
+      <h2>Private profile vs reboot</h2>
+      <p>Windows often marks the unidentified Ethernet link as Public after a restart. A rule that allows port 22 only on Private will then make <span class="chip">nest ssh</span> time out even though ping works.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>powershell · admin</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">&gt;</span><span>Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private</span></div></code></pre>
+      </div>
+      <p>More durable: keep SSH limited to the Mac Nest IP, and allow that rule on any profile.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>powershell · admin</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">&gt;</span><span>Set-NetFirewallRule -Name "nest" -Profile Any</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>Set-NetFirewallRule -Name "nest" -RemoteAddress 10.90.0.2</span></div></code></pre>
+      </div>
+      <p>Do not open port 22 to the whole internet.</p>
+
+      <h2>Keys</h2>
+      <p>For an Administrator account, Windows OpenSSH reads <span class="chip">C:\ProgramData\ssh\administrators_authorized_keys</span>. Keep that file limited to SYSTEM and Administrators. Never commit private keys or account passwords.</p>
+
+      <h2>Away from desk</h2>
+      <p>VPN access is optional. Keep the same habits: keys, no public port forwards, and lower expectations for GPU streaming.</p>
+    </main>
+  </div>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

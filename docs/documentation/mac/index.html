@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mac client · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="../">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="../">Docs</a>
+        <a class="header-link" href="../../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link" href="../">Getting started</a>
+      <a class="nav-link" href="../concepts/">Concepts</a>
+      <a class="nav-link" href="../install/">Install</a>
+      <a class="nav-link" href="../windows/">Windows host</a>
+      <a class="nav-link active" href="./">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link" href="../cli/">CLI reference</a>
+      <a class="nav-link" href="../runbook/">Runbook</a>
+      <a class="nav-link" href="../troubleshooting/">Troubleshooting</a>
+      <a class="nav-link" href="../security/">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>Mac client</h1>
+      <p class="lead">Finish the Windows host first. Then set the Mac adapter, prove the link, install the key, and bring Nest up.</p>
+
+      <h2>Adapter IP</h2>
+      <p>System Settings, Network. Click the USB Ethernet adapter. It may be named USB 10/100 LAN and show Self-assigned IP. Details, TCP/IP, Configure IPv4 Manually. IP <span class="chip">10.90.0.2</span>, mask <span class="chip">255.255.255.0</span>, router empty.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">$</span><span>ping -c 3 10.90.0.1</span></div></code></pre>
+      </div>
+      <p>If Mac-to-Windows ping fails, try <span class="chip">ping 10.90.0.2</span> on Windows. Windows Firewall often blocks incoming ping. SSH is the real test.</p>
+
+      <h2>SSH key</h2>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">$</span><span>ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_nest -C nest</span></div>
+<div class="line"><span class="prompt">$</span><span>ssh -i ~/.ssh/id_ed25519_nest fresh@10.90.0.1</span></div>
+<div class="line"><span class="prompt">$</span><span>cat ~/.ssh/id_ed25519_nest.pub</span></div></code></pre>
+      </div>
+      <p>First login uses the Windows or Microsoft password, not the PIN. <span class="chip">ssh-copy-id</span> is unreliable on Windows. Install the public key by hand as described on the Windows page. After that, SSH should open with no password.</p>
+      <p>The session is CMD. <span class="chip">ls</span> and <span class="chip">clear</span> fail. Use <span class="chip">dir</span> and <span class="chip">cls</span>, or run <span class="chip">powershell</span>.</p>
+
+      <h2>Shares in Finder</h2>
+      <p>Click the desktop, press Cmd+K, and connect to:</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>finder</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span>smb://10.90.0.1/nest</span></div>
+<div class="line"><span>smb://10.90.0.1/nest2</span></div></code></pre>
+      </div>
+      <p>Use Registered User. Name is the Windows username. Password is the Windows password, not the Mac password. Finder usually mounts them at <span class="chip">/Volumes/nest</span> and <span class="chip">/Volumes/nest2</span>.</p>
+
+      <h2>CLI</h2>
+      <p>Install from the repo, then init and up. See Install if <span class="chip">nest</span> is not on PATH.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">$</span><span>make install</span></div>
+<div class="line"><span class="prompt">$</span><span>nest init</span></div>
+<div class="line"><span class="prompt">$</span><span>nest up</span></div></code></pre>
+      </div>
+      <p>Mounting is optional if you work only over SSH. The mount helps Finder and Mac apps see the files.</p>
+    </main>
+  </div>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

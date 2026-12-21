@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLI reference · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="../">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="../">Docs</a>
+        <a class="header-link" href="../../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link" href="../">Getting started</a>
+      <a class="nav-link" href="../concepts/">Concepts</a>
+      <a class="nav-link" href="../install/">Install</a>
+      <a class="nav-link" href="../windows/">Windows host</a>
+      <a class="nav-link" href="../mac/">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link active" href="./">CLI reference</a>
+      <a class="nav-link" href="../runbook/">Runbook</a>
+      <a class="nav-link" href="../troubleshooting/">Troubleshooting</a>
+      <a class="nav-link" href="../security/">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>CLI reference</h1>
+      <p class="lead">Binary: <span class="chip">nest</span>. Runs on the Mac. Reads the client config and talks to the Windows host over SSH and SMB.</p>
+      <div class="prereq"><span class="prereq-label">Prerequisite</span>nest installed · nest init done · host reachable</div>
+
+      <section class="tool" id="up">
+        <h3 class="tool-cmd">nest · nest up</h3>
+        <p class="tool-desc">Reconnect. Check SSH, reuse or mount the active share, show the last project.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest</span></div>
+<div class="line"><span class="prompt">$</span><span>nest up</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="go">
+        <h3 class="tool-cmd">nest go [project]</h3>
+        <p class="tool-desc">SSH into the last project, or remember a project and SSH into it. Lands in the project folder on Windows.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest go</span></div>
+<div class="line"><span class="prompt">$</span><span>nest go demo</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="use">
+        <h3 class="tool-cmd">nest use c|e</h3>
+        <p class="tool-desc">Switch the active disk. <span class="chip">c</span> is share <span class="chip">nest</span>. <span class="chip">e</span> is share <span class="chip">nest2</span>.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest use c</span></div>
+<div class="line"><span class="prompt">$</span><span>nest use e</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="ssh">
+        <h3 class="tool-cmd">nest ssh</h3>
+        <p class="tool-desc">Plain shell on the host. Extra args pass through to ssh. Windows usually opens CMD.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest ssh</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="open">
+        <h3 class="tool-cmd">nest open &lt;project&gt;</h3>
+        <p class="tool-desc">Remember a project and print the host path and the local mount path.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest open demo</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="doctor">
+        <h3 class="tool-cmd">nest doctor</h3>
+        <p class="tool-desc">Check config, identity file, TCP to port 22, and key SSH.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest doctor</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="status">
+        <h3 class="tool-cmd">nest status</h3>
+        <p class="tool-desc">Show active disk, last project, host boot time, fixed disks, and GPU names.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest status</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="mount">
+        <h3 class="tool-cmd">nest mount · nest umount</h3>
+        <p class="tool-desc">Mount or unmount the active share on macOS. If Finder already mounted it under <span class="chip">/Volumes</span>, Nest reuses that path.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest mount</span></div>
+<div class="line"><span class="prompt">$</span><span>nest umount</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="gpu">
+        <h3 class="tool-cmd">nest gpu</h3>
+        <p class="tool-desc">Launch Moonlight against the host. <span class="chip">--print</span> only shows the command. Sunshine and Moonlight must already be set up.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>example</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest gpu --print</span></div>
+<div class="line"><span class="prompt">$</span><span>nest gpu</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool" id="config">
+        <h3 class="tool-cmd">config</h3>
+        <p class="tool-desc">On macOS the config lives at <span class="chip">~/Library/Application Support/nest/config.toml</span>. Session state lives next to it in <span class="chip">state.toml</span>.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>toml</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span>host = "10.90.0.1"</span></div>
+<div class="line"><span>user = "fresh"</span></div>
+<div class="line"><span>identity_file = "~/.ssh/id_ed25519_nest"</span></div>
+<div class="line"><span>active_disk = "e"</span></div>
+<div class="line"><span>disk_c_share = "//10.90.0.1/nest"</span></div>
+<div class="line"><span>disk_e_share = "//10.90.0.1/nest2"</span></div>
+<div class="line"><span>disk_c_root = "C:/nest/projects"</span></div>
+<div class="line"><span>disk_e_root = "E:/nest/projects"</span></div></code></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

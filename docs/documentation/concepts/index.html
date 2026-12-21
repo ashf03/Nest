@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concepts · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="../">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="../">Docs</a>
+        <a class="header-link" href="../../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link" href="../">Getting started</a>
+      <a class="nav-link active" href="./">Concepts</a>
+      <a class="nav-link" href="../install/">Install</a>
+      <a class="nav-link" href="../windows/">Windows host</a>
+      <a class="nav-link" href="../mac/">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link" href="../cli/">CLI reference</a>
+      <a class="nav-link" href="../runbook/">Runbook</a>
+      <a class="nav-link" href="../troubleshooting/">Troubleshooting</a>
+      <a class="nav-link" href="../security/">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>Concepts</h1>
+      <p class="lead">Nest treats a strong Windows machine as nearby compute. The Mac stays the desk. The CLI wraps SSH and the shares so reconnecting is a short command.</p>
+
+      <h2>Host</h2>
+      <p>The host is the Windows machine. It has the GPU, CPU, RAM, and disks. It runs OpenSSH and can export project folders over SMB. Windows SSH usually opens CMD. That is the host shell, not a Mac terminal.</p>
+
+      <h2>Client</h2>
+      <p>The client is the Mac. The Nest CLI runs here. From the client you reconnect, open a shell, switch disks, and optionally mount the shares. Remote SSH in an editor is still SSH to the host.</p>
+
+      <h2>Link</h2>
+      <p>Prefer a dedicated Ethernet cable. If the Mac has only USB-C, use a USB-C Ethernet adapter. USB-C charge cables do not make this link. Give the cable fixed addresses such as <span class="chip">10.90.0.1</span> and <span class="chip">10.90.0.2</span>. Wi-Fi can stay up for internet.</p>
+      <p>Windows may call this unidentified cable a Public network. Nest still needs the firewall to allow SSH from the Mac.</p>
+
+      <h2>Two disks, not one fake drive</h2>
+      <p>Nest does not merge <span class="chip">C:</span> and <span class="chip">E:</span> into one volume. It keeps a projects root on each disk and lets you switch.</p>
+      <ul>
+        <li><span class="chip">C:\nest\projects</span> shared as <span class="chip">nest</span></li>
+        <li><span class="chip">E:\nest\projects</span> shared as <span class="chip">nest2</span></li>
+      </ul>
+      <p><span class="chip">nest use c</span> and <span class="chip">nest use e</span> choose which root open, mount, and go use.</p>
+
+      <h2>What Nest is not</h2>
+      <p>Nest is not shared memory. Nest is not a PCI tunnel for the GPU. Nest is not a cloud GPU service. Nest is not a substitute for setting SSH, the cable, and the firewall correctly.</p>
+    </main>
+  </div>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

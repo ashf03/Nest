@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="../">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="../">Docs</a>
+        <a class="header-link" href="../../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link" href="../">Getting started</a>
+      <a class="nav-link" href="../concepts/">Concepts</a>
+      <a class="nav-link" href="../install/">Install</a>
+      <a class="nav-link" href="../windows/">Windows host</a>
+      <a class="nav-link" href="../mac/">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link" href="../cli/">CLI reference</a>
+      <a class="nav-link" href="../runbook/">Runbook</a>
+      <a class="nav-link active" href="./">Troubleshooting</a>
+      <a class="nav-link" href="../security/">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>Troubleshooting</h1>
+      <p class="lead">Start with the cable, then IP, then SSH, then the share.</p>
+
+      <h2>USB cables do not create the Nest link</h2>
+      <p>USB-C to USB-A and ordinary USB-C to USB-C cables will not give you <span class="chip">10.90.0.x</span>. Use Ethernet, plus a USB-C Ethernet adapter on the Mac if needed.</p>
+
+      <h2>Unidentified network, no internet</h2>
+      <p>Normal. A direct cable has no router. Keep Wi-Fi for internet.</p>
+
+      <h2>Mac ping fails, Windows ping works</h2>
+      <p>The link is probably fine. Windows often blocks incoming ping. Continue with SSH.</p>
+
+      <h2>nest ssh times out, but ping works</h2>
+      <p>Windows likely put Ethernet back on Public after a restart. The firewall rule was created for Private only.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>powershell · admin</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">&gt;</span><span>Get-NetConnectionProfile</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>Get-Service sshd</span></div></code></pre>
+      </div>
+
+      <h2>OpenSSH source files not found</h2>
+      <p>Install OpenSSH Server from Optional features with Wi-Fi on. Do not start sshd until install finishes.</p>
+
+      <h2>PIN fails at the SSH password prompt</h2>
+      <p>Windows Hello PIN does not work over SSH. Use the account password. For a Microsoft account, that is the Microsoft password.</p>
+
+      <h2>ssh-copy-id prints CMD errors</h2>
+      <p>Common on Windows. Put the public key in <span class="chip">administrators_authorized_keys</span> by hand if the user is an admin.</p>
+
+      <h2>Key installed, SSH still asks for a password</h2>
+      <ul>
+        <li>The file was saved as <span class="chip">administrators_authorized_keys.txt</span></li>
+        <li>The key went into the user .ssh folder, which Windows ignores for admin accounts</li>
+        <li>Permissions on the admin key file are too open</li>
+        <li>sshd was not restarted after the file changed</li>
+      </ul>
+
+      <h2>ls or clear fail after login</h2>
+      <p>You are in Windows CMD. Run <span class="chip">powershell</span>, or use <span class="chip">dir</span> and <span class="chip">cls</span>.</p>
+
+      <h2>nest: command not found</h2>
+      <p>Run <span class="chip">make install</span>, then put Go’s bin dir on PATH.</p>
+
+      <h2>nest init says config already exists</h2>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">$</span><span>rm "$HOME/Library/Application Support/nest/config.toml"</span></div>
+<div class="line"><span class="prompt">$</span><span>nest init</span></div></code></pre>
+      </div>
+
+      <h2>Share login fails with the Mac username</h2>
+      <p>The share wants the Windows user and password, not the Mac account name.</p>
+    </main>
+  </div>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

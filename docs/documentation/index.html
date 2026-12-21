@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="./">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="./">Docs</a>
+        <a class="header-link" href="../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link active" href="./">Getting started</a>
+      <a class="nav-link" href="concepts/">Concepts</a>
+      <a class="nav-link" href="install/">Install</a>
+      <a class="nav-link" href="windows/">Windows host</a>
+      <a class="nav-link" href="mac/">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link" href="cli/">CLI reference</a>
+      <a class="nav-link" href="runbook/">Runbook</a>
+      <a class="nav-link" href="troubleshooting/">Troubleshooting</a>
+      <a class="nav-link" href="security/">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>Getting started</h1>
+      <p class="lead">Nest is a CLI for using a Windows machine as local compute next to your Mac. Heavy work runs on the Windows host. You keep the keyboard on the Mac. A dedicated Ethernet cable is the desk link. You run every command yourself.</p>
+
+      <h2>How the pieces fit</h2>
+      <div class="table-wrap">
+        <table class="plain">
+          <thead><tr><th>Name</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">Host</td><td>The Windows machine. GPU, CPU, RAM, disks, OpenSSH, shares.</td></tr>
+            <tr><td class="mono">Client</td><td>The Mac. Nest CLI, editor, optional Moonlight.</td></tr>
+            <tr><td class="mono">Link</td><td>Ethernet cable. Mac USB-C Ethernet adapter if there is no RJ45 port.</td></tr>
+            <tr><td class="mono">nest</td><td>The CLI you type on the Mac.</td></tr>
+            <tr><td class="mono">nest / nest2</td><td>SMB shares for <span class="chip">C:\nest\projects</span> and <span class="chip">E:\nest\projects</span>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Flow: cable and IPs, OpenSSH, key, shares, <span class="chip">nest init</span>, then <span class="chip">nest up</span>. Disk on the host is the source of truth. The Mac is the desk.</p>
+
+      <h2>Working example</h2>
+      <div class="table-wrap">
+        <table class="plain">
+          <thead><tr><th>Thing</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Windows IP</td><td class="mono">10.90.0.1</td></tr>
+            <tr><td>Mac IP</td><td class="mono">10.90.0.2</td></tr>
+            <tr><td>Windows user</td><td class="mono">fresh</td></tr>
+            <tr><td>C share</td><td class="mono">nest</td></tr>
+            <tr><td>E share</td><td class="mono">nest2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Wi-Fi can stay on for internet. Nest traffic should use the cable. Unidentified network and no internet on Ethernet is normal.</p>
+
+      <h2>Do this in order</h2>
+      <ol>
+        <li>Plug Ethernet. Set Windows to <span class="chip">10.90.0.1</span> and the Mac adapter to <span class="chip">10.90.0.2</span>.</li>
+        <li>Install OpenSSH Server on Windows. Set Ethernet to Private. Allow port 22.</li>
+        <li>Make an SSH key on the Mac. Put the public key in the Windows admin key file. PIN will not work as the password.</li>
+        <li>Share <span class="chip">C:\nest\projects</span> as <span class="chip">nest</span> and <span class="chip">E:\nest\projects</span> as <span class="chip">nest2</span>.</li>
+        <li>Install the CLI on the Mac and run <span class="chip">nest up</span>.</li>
+      </ol>
+
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">$</span><span>make install</span></div>
+<div class="line"><span class="prompt">$</span><span>nest init</span></div>
+<div class="line"><span class="prompt">$</span><span>nest up</span></div>
+<div class="line"><span class="prompt">$</span><span>nest ssh</span></div></code></pre>
+      </div>
+      <p><span class="chip">nest ssh</span> opens Windows CMD, not bash. Run <span class="chip">powershell</span> if you want <span class="chip">ls</span>.</p>
+
+      <h2>What working means</h2>
+      <p>From the Mac you can reach the host, open a shell with the key, see both shares, and reconnect with <span class="chip">nest</span>. After a Windows restart, if ping works and SSH times out, Ethernet probably flipped back to Public. See Troubleshooting.</p>
+
+      <h2>Where to go next</h2>
+      <ul class="next-list">
+        <li><a href="windows/">Windows host</a> <span class="dot">·</span> IP, OpenSSH, Private profile, shares, admin key file</li>
+        <li><a href="mac/">Mac client</a> <span class="dot">·</span> adapter IP, key, Finder shares, PATH</li>
+        <li><a href="install/">Install</a> <span class="dot">·</span> Go build and PATH</li>
+        <li><a href="cli/">CLI</a> <span class="dot">·</span> every verb</li>
+        <li><a href="troubleshooting/">Troubleshooting</a> <span class="dot">·</span> timeouts, keys, CMD</li>
+      </ul>
+    </main>
+  </div>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

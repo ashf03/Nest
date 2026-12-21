@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows host · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="../">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="../">Docs</a>
+        <a class="header-link" href="../../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link" href="../">Getting started</a>
+      <a class="nav-link" href="../concepts/">Concepts</a>
+      <a class="nav-link" href="../install/">Install</a>
+      <a class="nav-link active" href="./">Windows host</a>
+      <a class="nav-link" href="../mac/">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link" href="../cli/">CLI reference</a>
+      <a class="nav-link" href="../runbook/">Runbook</a>
+      <a class="nav-link" href="../troubleshooting/">Troubleshooting</a>
+      <a class="nav-link" href="../security/">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>Windows host</h1>
+      <p class="lead">Do this on the Windows machine first. The Go CLI stays on the Mac. Keep Wi-Fi on so Windows can download OpenSSH.</p>
+      <div class="prereq"><span class="prereq-label">Prerequisite</span>Ethernet cable · admin PowerShell · Wi-Fi for the OpenSSH download</div>
+
+      <h2>Cable and IP</h2>
+      <p>Plug Ethernet into Windows and into the Mac adapter. In Settings, open the Ethernet adapter, not Wi-Fi. Unidentified network and no internet is normal.</p>
+      <p>Set IP assignment to Manual, IPv4 on. Address <span class="chip">10.90.0.1</span>, mask <span class="chip">255.255.255.0</span>, gateway empty. Leave 802.1X off, metered off, and DNS assignment alone.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>powershell</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">&gt;</span><span>ipconfig</span></div></code></pre>
+      </div>
+      <p>Ethernet should show <span class="chip">10.90.0.1</span>. While plugged in, set sleep to Never.</p>
+
+      <h2>Account password</h2>
+      <p>SSH uses a real Windows account. The login PIN is not the SSH password. For a Microsoft account, use that Microsoft password. You do not need a user named nest. Remember the username, for example <span class="chip">fresh</span>.</p>
+
+      <h2>OpenSSH Server</h2>
+      <p><span class="chip">Add-WindowsCapability</span> often fails with source files not found. If that happens, install OpenSSH Server from Settings, Apps, Optional features. The download can be slow.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>powershell · admin</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">&gt;</span><span>Start-Service sshd</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>Set-Service -Name sshd -StartupType Automatic</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>Get-Service sshd</span></div></code></pre>
+      </div>
+
+      <h2>Private profile and port 22</h2>
+      <p>Windows often marks the cable Public. SSH then times out even when ping works.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>powershell · admin</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">&gt;</span><span>Get-NetConnectionProfile</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>New-NetFirewallRule -Name "nest" -DisplayName "nest" -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -Profile Private</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>netstat -an | findstr ":22"</span></div></code></pre>
+      </div>
+      <p>You want <span class="chip">0.0.0.0:22</span> listening. A reboot can flip Ethernet back to Public. The tighter any-profile rule is on the Security page.</p>
+
+      <h2>Shares</h2>
+      <p>Create <span class="chip">C:\nest\projects</span> and <span class="chip">E:\nest\projects</span>. Share the C folder as <span class="chip">nest</span> and the E folder as <span class="chip">nest2</span>.</p>
+      <ol>
+        <li>Right-click the folder, Properties, Sharing, Advanced Sharing.</li>
+        <li>Share this folder. Set the share name.</li>
+        <li>Permissions, Add. Type the username in Enter the object names to select. Check Names.</li>
+        <li>Give that user Full control or Change. OK out.</li>
+      </ol>
+
+      <h2>Admin authorized keys</h2>
+      <p>If the Windows user is an Administrator, OpenSSH reads <span class="chip">C:\ProgramData\ssh\administrators_authorized_keys</span>. That file often does not exist yet. Create it with Notepad as Administrator. Save as All files, no <span class="chip">.txt</span> suffix. Paste the one public key line from the Mac.</p>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>powershell · admin</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">&gt;</span><span>icacls C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>icacls C:\ProgramData\ssh\administrators_authorized_keys /grant SYSTEM:`(F`)</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>icacls C:\ProgramData\ssh\administrators_authorized_keys /grant BUILTIN\Administrators:`(F`)</span></div>
+<div class="line"><span class="prompt">&gt;</span><span>Restart-Service sshd</span></div></code></pre>
+      </div>
+    </main>
+  </div>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

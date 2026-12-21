@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="../">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="../">Docs</a>
+        <a class="header-link" href="../../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link" href="../">Getting started</a>
+      <a class="nav-link" href="../concepts/">Concepts</a>
+      <a class="nav-link active" href="./">Install</a>
+      <a class="nav-link" href="../windows/">Windows host</a>
+      <a class="nav-link" href="../mac/">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link" href="../cli/">CLI reference</a>
+      <a class="nav-link" href="../runbook/">Runbook</a>
+      <a class="nav-link" href="../troubleshooting/">Troubleshooting</a>
+      <a class="nav-link" href="../security/">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>Install</h1>
+      <p class="lead">The Nest CLI is a Go binary. It runs on the Mac. The Windows host does not need Go. Needs Go 1.22 or newer.</p>
+      <div class="prereq"><span class="prereq-label">Prerequisite</span>Go 1.22+ · Mac client · host already reachable over SSH</div>
+
+      <section class="tool">
+        <h3 class="tool-cmd">make install</h3>
+        <p class="tool-desc">Build and install <span class="chip">nest</span> into <span class="chip">$(go env GOPATH)/bin</span>, usually <span class="chip">~/go/bin</span>.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>cd ~/work/nest</span></div>
+<div class="line"><span class="prompt">$</span><span>make install</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool">
+        <h3 class="tool-cmd">PATH</h3>
+        <p class="tool-desc">If <span class="chip">nest version</span> says command not found, add Go’s bin dir to PATH and open a new terminal.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>export PATH="$(go env GOPATH)/bin:$PATH"</span></div>
+<div class="line"><span class="prompt">$</span><span>nest version</span></div></code></pre>
+        </div>
+      </section>
+
+      <section class="tool">
+        <h3 class="tool-cmd">nest init</h3>
+        <p class="tool-desc">Write the starter config if it does not exist. On macOS that file is under Application Support, not <span class="chip">~/.config</span>.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>nest init</span></div></code></pre>
+        </div>
+        <p class="notes">Config path: <span class="chip">~/Library/Application Support/nest/config.toml</span>. Init will not overwrite an existing file.</p>
+      </section>
+
+      <section class="tool">
+        <h3 class="tool-cmd">make uninstall</h3>
+        <p class="tool-desc">Remove the installed binary.</p>
+        <div class="codeblock">
+          <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code><div class="line"><span class="prompt">$</span><span>make uninstall</span></div></code></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>
