@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Azure · Nest Docs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body>
+  <header class="docs-header">
+    <div class="docs-header-inner">
+      <a class="brand" href="../">Nest <span class="brand-gap">Docs</span></a>
+      <div class="header-actions">
+        <a class="header-link" href="../">Docs</a>
+        <a class="header-link" href="../../changelog/">Changelog</a>
+        <a class="header-cta" href="https://github.com/ashmanvi/nest">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="docs-frame">
+    <nav class="docs-sidebar">
+      <div class="nav-section">Live docs</div>
+      <a class="nav-link" href="../">Getting started</a>
+      <a class="nav-link" href="../concepts/">Concepts</a>
+      <a class="nav-link" href="../install/">Install</a>
+      <a class="nav-link" href="../windows/">Windows host</a>
+      <a class="nav-link" href="../mac/">Mac client</a>
+      <div class="nav-section">Reference</div>
+      <a class="nav-link" href="../cli/">CLI reference</a>
+      <a class="nav-link active" href="./">Azure</a>
+      <a class="nav-link" href="../runbook/">Runbook</a>
+      <a class="nav-link" href="../troubleshooting/">Troubleshooting</a>
+      <a class="nav-link" href="../security/">Security</a>
+    </nav>
+    <main class="docs-main">
+      <h1>Azure</h1>
+      <p class="lead">Nest can operate an Azure GPU VM with short commands. It wraps the Azure CLI. You still sign in yourself, and Azure still bills the subscription.</p>
+      <div class="prereq"><span class="prereq-label">Prerequisite</span>Azure CLI installed · Nest CLI installed · an Azure subscription that can create the VM size</div>
+
+      <h2>Defaults</h2>
+      <div class="table-wrap">
+        <table class="plain">
+          <thead><tr><th>Config</th><th>Default</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">azure_resource_group</td><td class="mono">aleph-gpu</td></tr>
+            <tr><td class="mono">azure_location</td><td class="mono">eastus</td></tr>
+            <tr><td class="mono">azure_vm</td><td class="mono">visa-t4</td></tr>
+            <tr><td class="mono">azure_size</td><td class="mono">Standard_NC4as_T4_v3</td></tr>
+            <tr><td class="mono">azure_image</td><td class="mono">Ubuntu2204</td></tr>
+            <tr><td class="mono">azure_user</td><td class="mono">azureuser</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Edit those keys in the Nest config if your names differ. Old configs without Azure keys still use these defaults.</p>
+
+      <h2>Daily path</h2>
+      <div class="codeblock">
+        <div class="codeblock-bar"><span>shell</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code><div class="line"><span class="prompt">$</span><span>nest azure login</span></div>
+<div class="line"><span class="prompt">$</span><span>nest azure up</span></div>
+<div class="line"><span class="prompt">$</span><span>nest azure ssh</span></div>
+<div class="line"><span class="prompt">$</span><span>nest azure stop</span></div></code></pre>
+      </div>
+      <p><span class="chip">nest azure up</span> creates the resource group if needed, creates the VM if needed, starts it if it is stopped, and prints the public IP. <span class="chip">nest azure ssh</span> looks up that IP and connects. You do not paste the IP by hand.</p>
+
+      <h2>Commands</h2>
+      <div class="table-wrap">
+        <table class="plain">
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">nest azure login</td><td>Runs <span class="chip">az login</span>.</td></tr>
+            <tr><td class="mono">nest azure up</td><td>Group, VM, start, print IP.</td></tr>
+            <tr><td class="mono">nest azure ssh</td><td>SSH as the Azure user. Extra args pass through.</td></tr>
+            <tr><td class="mono">nest azure status</td><td>Power state and IP.</td></tr>
+            <tr><td class="mono">nest azure ip</td><td>Print the public IP.</td></tr>
+            <tr><td class="mono">nest azure start</td><td>Start a stopped VM.</td></tr>
+            <tr><td class="mono">nest azure stop</td><td>Deallocate the VM so compute billing stops.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Cost</h2>
+      <p>A T4 VM is expensive while it is running. Run <span class="chip">nest azure stop</span> when you are done. Deallocate stops compute billing. Disks and some network resources can still bill until you delete them in Azure.</p>
+      <p>Nest does not delete the VM or the resource group. That stays a deliberate Azure action.</p>
+
+      <h2>SSH keys</h2>
+      <p>Create uses <span class="chip">--generate-ssh-keys</span>, which uses <span class="chip">~/.ssh/id_rsa</span> if Azure generates or finds that key. <span class="chip">nest azure ssh</span> passes that key when the file exists.</p>
+    </main>
+  </div>
+  <script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -25,6 +25,9 @@ nest use c        # C:\nest\projects  share nest
 nest use e        # E:\nest\projects  share nest2
 nest open myproj  # remember a project
 nest ssh          # plain shell on Windows
+nest azure up     # create or start the Azure GPU VM
+nest azure ssh    # shell on that VM
+nest azure stop   # deallocate when you are done
 ```
 
 `nest ssh` opens the Windows default shell, usually CMD. Run `powershell` if you want Unix-like commands.

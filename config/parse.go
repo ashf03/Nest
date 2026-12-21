@@ -63,6 +63,18 @@ func parseSimpleTOML(src string) (*Config, error) {
 			cfg.DiskERoot = val
 		case "last_project":
 			cfg.LastProject = val
+		case "azure_resource_group":
+			cfg.AzureResourceGroup = val
+		case "azure_location":
+			cfg.AzureLocation = val
+		case "azure_vm":
+			cfg.AzureVM = val
+		case "azure_size":
+			cfg.AzureSize = val
+		case "azure_image":
+			cfg.AzureImage = val
+		case "azure_user":
+			cfg.AzureUser = val
 		default:
 			// ignore unknown keys for forward compatibility
 		}

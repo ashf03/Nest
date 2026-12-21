@@ -32,6 +32,13 @@ type Config struct {
 	ProjectRoot string
 
 	LastProject string // relative project name under active root
+
+	AzureResourceGroup string
+	AzureLocation      string
+	AzureVM            string
+	AzureSize          string
+	AzureImage         string
+	AzureUser          string
 }
 
 const defaultTOML = `# Nest client config
@@ -55,6 +62,14 @@ disk_e_root = "E:/nest/projects"
 
 moonlight_app = "/Applications/Moonlight.app/Contents/MacOS/Moonlight"
 moonlight_host = "10.90.0.1"
+
+# Azure GPU VM (optional)
+azure_resource_group = "aleph-gpu"
+azure_location = "eastus"
+azure_vm = "visa-t4"
+azure_size = "Standard_NC4as_T4_v3"
+azure_image = "Ubuntu2204"
+azure_user = "azureuser"
 `
 
 // Path returns the default config file path.
@@ -121,7 +136,53 @@ func Load() (*Config, string, error) {
 	if err := cfg.ApplyActiveDisk(); err != nil {
 		return nil, path, err
 	}
+	cfg.ApplyAzureDefaults()
 	return cfg, path, nil
+}
+
+// LoadRaw reads config if it exists and applies Azure defaults.
+// Desk host fields are not required, so Azure commands work before nest init.
+func LoadRaw() (*Config, error) {
+	cfg := &Config{}
+	path, err := Path()
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, err
+	}
+	if err == nil {
+		parsed, err := parseSimpleTOML(string(data))
+		if err != nil {
+			return nil, err
+		}
+		cfg = parsed
+	}
+	cfg.ApplyAzureDefaults()
+	return cfg, nil
+}
+
+// ApplyAzureDefaults fills empty Azure fields with the starter GPU VM values.
+func (c *Config) ApplyAzureDefaults() {
+	if c.AzureResourceGroup == "" {
+		c.AzureResourceGroup = "aleph-gpu"
+	}
+	if c.AzureLocation == "" {
+		c.AzureLocation = "eastus"
+	}
+	if c.AzureVM == "" {
+		c.AzureVM = "visa-t4"
+	}
+	if c.AzureSize == "" {
+		c.AzureSize = "Standard_NC4as_T4_v3"
+	}
+	if c.AzureImage == "" {
+		c.AzureImage = "Ubuntu2204"
+	}
+	if c.AzureUser == "" {
+		c.AzureUser = "azureuser"
+	}
 }
 
 // ApplyActiveDisk sets Share, MountPoint, and ProjectRoot from active_disk.

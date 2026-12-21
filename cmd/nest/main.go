@@ -54,6 +54,8 @@ func run(args []string) int {
 		return cmdUp(args[1:])
 	case "go":
 		return cmdGo(args[1:])
+	case "azure":
+		return cmdAzure(args[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "nest: unknown command %q\n\n", args[0])
 		printUsage(os.Stderr)
@@ -438,6 +440,7 @@ Daily:
   nest use c|e   switch between C: and E: project disks
   nest ssh       plain shell on the host
   nest open X    remember project X and print paths
+  nest azure     Azure GPU VM: login, up, ssh, stop
 
 Also:
   init doctor status mount umount gpu version help
